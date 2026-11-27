@@ -336,9 +336,9 @@ async function action(b, d) {
     if (!name) return toast("Add the company name."); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("Add the owner's email.");
     const qo = readQuote("nq"), q = quote(qo); let slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "client";
     if (ADM.clients.some(c => c.slug === slug)) slug += "-" + Date.now().toString(36).slice(-4);
-    const starts = val("#ncs") || isoDay(new Date()), r = new Date(starts + "T12:00:00"); r.setFullYear(r.getFullYear() + 1);
+    const starts = val("#ncs") || isoDay(new Date()), r = new Date(starts + "T12:00:00"); r.setMonth(r.getMonth() + 1);
     const c = (await DB.insert("clients", { name, slug, workspace_type: val("#nct"), plan: planKey(qo.plan), config: {} }))[0];
-    await DB.insert("client_accounts", { client_id: c.id, status: "onboarding", users_included: q.users, annual_price: q.price, setup_fee: q.setup, starts_on: starts, renews_on: isoDay(r), owner_email: email, contact_name: contact, contact_phone: phone, addons: { connectors: qo.connectors, channels: qo.channels, ai_packs: qo.aiPacks, discount: qo.discount, ai_limit: q.aiLimit, deep_limit: q.deepLimit }, checklist: { quote: true } });
+    await DB.insert("client_accounts", { client_id: c.id, status: "onboarding", users_included: q.users, annual_price: q.price * 12, setup_fee: q.setup, starts_on: starts, renews_on: isoDay(r), owner_email: email, contact_name: contact, contact_phone: phone, addons: { connectors: qo.connectors, channels: qo.channels, ai_packs: qo.aiPacks, discount: qo.discount, ai_limit: q.aiLimit, deep_limit: q.deepLimit }, checklist: { quote: true } });
     const st = await DB.rpc("invite_by_email", { p_client_id: c.id, p_email: email, p_role: "owner" });
     await loadAdmin(); render(); return clientCreatedModal(c, email, phone, contact, st);
   }
@@ -350,7 +350,7 @@ async function action(b, d) {
     closeModal(); closeDrawer(); toast(`${c.name} removed${n ? `, with ${n} login${n > 1 ? "s" : ""}` : ""}.`); return render(); }
   if (d.saveacct) {
     const id = d.saveacct, a = acctOf(id), c = ADM.clients.find(x => x.id === id);
-    const row = { client_id: id, status: val("#ca1"), users_included: +val("#ca3") || 1, annual_price: +val("#ca4") || 0, setup_fee: +val("#ca5") || 0, starts_on: val("#ca6") || null, renews_on: val("#ca7") || null, contact_name: val("#ca8"), contact_phone: val("#ca9"), owner_email: val("#ca10"), notes: val("#ca13"), addons: { ...(a.addons || {}), ai_limit: +val("#ca11"), deep_limit: +val("#ca12") }, checklist: a.checklist || {}, updated_at: new Date().toISOString() };
+    const row = { client_id: id, status: val("#ca1"), users_included: +val("#ca3") || 1, annual_price: (+val("#ca4") || 0) * 12, setup_fee: +val("#ca5") || 0, starts_on: val("#ca6") || null, renews_on: val("#ca7") || null, contact_name: val("#ca8"), contact_phone: val("#ca9"), owner_email: val("#ca10"), notes: val("#ca13"), addons: { ...(a.addons || {}), ai_limit: +val("#ca11"), deep_limit: +val("#ca12") }, checklist: a.checklist || {}, updated_at: new Date().toISOString() };
     await DB.upsert("client_accounts", row, "client_id");
     if (val("#ca2") !== c.plan) await DB.update("clients", id, { plan: val("#ca2") });
     await loadAdmin(); render(); toast("Contract saved."); return clientDrawer(id);
