@@ -49,6 +49,7 @@ async function onLoginSubmit(e) {
       return await boot();
     }
     if (loginMode === "signup") {
+      if ($("#lPass").value.length < 8) return toast("Use a password with at least 8 characters.");
       const { error } = await sb.auth.signUp({ email: v("#lEmail"), password: $("#lPass").value, options: { emailRedirectTo: location.origin + location.pathname } });
       if (error) throw error;
       const { data: { session } } = await sb.auth.getSession();
@@ -61,6 +62,7 @@ async function onLoginSubmit(e) {
       return showLogin("signin", ["ok", "If that email has an account, a reset link is on its way."]);
     }
     if (loginMode === "reset") {
+      if ($("#lPass").value.length < 8) return toast("Use a password with at least 8 characters.");
       const { error } = await sb.auth.updateUser({ password: $("#lPass").value });
       if (error) throw error;
       toast("Password saved."); return await boot();

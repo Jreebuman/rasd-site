@@ -10,6 +10,8 @@ const JREEBS_EMAIL = "hello@jreebs.com";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Only web links are allowed in href; anything else (javascript:, data:) becomes a harmless "#".
+const safeUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "#";
 const fmtN = n => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 1 });
 const mins = ms => ms / 60000;
 const nowM = () => mins(Date.now());
